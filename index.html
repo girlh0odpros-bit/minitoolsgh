@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GH Mini Tools</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #111111;
+      --panel-2: #0a0a0a;
+      --line: rgba(255,255,255,0.08);
+      --text: #ffffff;
+      --muted: rgba(255,255,255,0.6);
+      --soft: rgba(255,255,255,0.42);
+      --accent: #ebfbbc;
+      --accent-soft: rgba(235,251,188,0.1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero,
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+    }
+
+    .hero {
+      padding: 24px;
+      box-shadow: 0 0 40px rgba(235,251,188,0.08);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid rgba(235,251,188,0.3);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1;
+    }
+
+    .hero p,
+    .muted {
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn,
+    .btn,
+    .ghost-btn {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      transition: 0.18s ease;
+    }
+
+    .tab-btn {
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 14px;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .hidden { display: none !important; }
+
+    .grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .grid.two {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .grid.cash {
+      grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .row3,
+    .stock-grid,
+    .list,
+    .summary-list,
+    .change-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .row3 {
+      grid-template-columns: 1.1fr 0.9fr 0.8fr;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    input,
+    select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #000;
+      color: #fff;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(235,251,188,0.45);
+      box-shadow: 0 0 0 3px rgba(235,251,188,0.12);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #000;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 700;
+    }
+
+    .btn:hover { background: #e3f57a; }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid rgba(235,251,188,0.3);
+      color: var(--accent);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 600;
+    }
+
+    .ghost-btn:hover {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .metric {
+      border-radius: 18px;
+      border: 1px solid rgba(235,251,188,0.15);
+      background: var(--accent-soft);
+      padding: 18px;
+    }
+
+    .metric .label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: clamp(28px, 4vw, 40px);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .summary-item,
+    .expense-item,
+    .change-item,
+    .stock-item {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+
+    .summary-item,
+    .change-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+    }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .expense-meta {
+      color: var(--soft);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .amount {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .delete-btn {
+      border: 0;
+      background: transparent;
+      color: var(--soft);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 12px;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255,255,255,0.04);
+      color: var(--accent);
+    }
+
+    .stock-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stock-item {
+      padding: 14px;
+    }
+
+    .note {
+      border-radius: 18px;
+      border: 1px solid rgba(235,251,188,0.15);
+      background: var(--accent-soft);
+      padding: 16px;
+      color: rgba(255,255,255,0.8);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .note strong { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .grid.two,
+      .grid.cash,
+      .row3,
+      .stock-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .expense-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+      <section class="hero">
+        <div class="badge">Girlhood internal tools</div>
+        <h1>GH mini tools</h1>
+        <p>Un espace simple pour estimer ton budget local et calculer la monnaie avec ton vrai stock de caisse.</p>
+      </section>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="budget">Budget local</button>
+        <button class="tab-btn" data-tab="cash">Monnaie cash</button>
+      </div>
+
+      <section id="budget-tab" class="tab-panel">
+        <div class="grid two">
+          <article class="card">
+            <h2>Ajouter une dépense</h2>
+            <div class="row3">
+              <div>
+                <label for="item-name">Nom</label>
+                <input id="item-name" placeholder="Ex. fauteuil, lampe, peinture" />
+              </div>
+              <div>
+                <label for="item-category">Catégorie</label>
+                <select id="item-category"></select>
+              </div>
+              <div>
+                <label for="item-price">Prix</label>
+                <input id="item-price" type="number" step="0.01" placeholder="0.00" />
+              </div>
+            </div>
+            <button id="add-item" class="btn">Ajouter</button>
+          </article>
+
+          <article class="card">
+            <h2>Résumé</h2>
+            <div class="metric">
+              <div class="label">Total estimé</div>
+              <div id="budget-total" class="value">0,00 $</div>
+            </div>
+            <div id="category-totals" class="summary-list" style="margin-top:16px"></div>
+            <button id="copy-summary" class="ghost-btn" style="margin-top:16px">Copier le résumé</button>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2>Liste des dépenses</h2>
+          <div id="items-list" class="list"></div>
+        </article>
+      </section>
+
+      <section id="cash-tab" class="tab-panel hidden">
+        <div class="grid cash">
+          <article class="card">
+            <h2>Paiement et rendu</h2>
+            <div style="display:grid; gap:14px;">
+              <div>
+                <label for="total-to-pay">Total à payer</label>
+                <input id="total-to-pay" type="number" step="0.01" placeholder="Ex. 39.38" />
+              </div>
+              <div>
+                <label for="amount-given">Montant donné par la cliente</label>
+                <input id="amount-given" type="number" step="0.01" placeholder="Ex. 60.00" />
+              </div>
+            </div>
+            <div class="metric" style="margin-top:16px;">
+              <div class="label">Monnaie à rendre</div>
+              <div id="change-due" class="value">0,00 $</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>Stock réel de caisse</h2>
+            <div id="stock-grid" class="stock-grid"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2>Plan de rendu proposé</h2>
+          <div id="change-list" class="change-list"></div>
+          <div id="change-note" class="note" style="margin-top:16px;"></div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const defaultCategories = ["Mobilier", "Déco", "Matériel", "Travaux", "Stock", "Autre"];
+    const denominations = [100, 50, 20, 10, 5, 2, 1, 0.25, 0.1, 0.05];
+
+    const state = {
+      items: [
+        { id: 1, name: "Lumières", category: "Déco", price: 500 },
+        { id: 2, name: "Peinture", category: "Travaux", price: 20 },
+      ],
+      stock: {
+        "100": 0,
+        "50": 0,
+        "20": 4,
+        "10": 4,
+        "5": 8,
+        "2": 8,
+        "1": 10,
+        "0.25": 20,
+        "0.1": 20,
+        "0.05": 20,
+      }
+    };
+
+    const els = {
+      categorySelect: document.getElementById("item-category"),
+      itemName: document.getElementById("item-name"),
+      itemPrice: document.getElementById("item-price"),
+      addItem: document.getElementById("add-item"),
+      budgetTotal: document.getElementById("budget-total"),
+      categoryTotals: document.getElementById("category-totals"),
+      itemsList: document.getElementById("items-list"),
+      copySummary: document.getElementById("copy-summary"),
+      totalToPay: document.getElementById("total-to-pay"),
+      amountGiven: document.getElementById("amount-given"),
+      changeDue: document.getElementById("change-due"),
+      stockGrid: document.getElementById("stock-grid"),
+      changeList: document.getElementById("change-list"),
+      changeNote: document.getElementById("change-note"),
+      tabButtons: document.querySelectorAll(".tab-btn"),
+      budgetTab: document.getElementById("budget-tab"),
+      cashTab: document.getElementById("cash-tab"),
+    };
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat("fr-CA", {
+        style: "currency",
+        currency: "CAD",
+      }).format(Number.isFinite(value) ? value : 0);
+    }
+
+    function toCents(value) {
+      return Math.round(Number(value) * 100);
+    }
+
+    function fromCents(cents) {
+      return cents / 100;
+    }
+
+    function getLabel(value) {
+      if (value >= 5) return `${formatMoney(value)} · billet`;
+      return `${formatMoney(value)} · pièce`;
+    }
+
+    function computeChange(changeDue, stock) {
+      let remaining = toCents(changeDue);
+      const result = [];
+
+      for (const denom of denominations) {
+        const denomCents = toCents(denom);
+        const available = Math.max(0, Number(stock[String(denom)] ?? 0));
+
+        if (available === 0 || remaining <= 0) continue;
+
+        const needed = Math.floor(remaining / denomCents);
+        const used = Math.min(needed, available);
+
+        if (used > 0) {
+          result.push({ value: denom, count: used });
+          remaining -= used * denomCents;
+        }
+      }
+
+      return {
+        breakdown: result,
+        exact: remaining === 0,
+        remaining: fromCents(remaining),
+      };
+    }
+
+    function getBudgetTotal() {
+      return state.items.reduce((sum, item) => sum + item.price, 0);
+    }
+
+    function getCategoryTotals() {
+      const map = {};
+      for (const item of state.items) {
+        map[item.category] = (map[item.category] || 0) + item.price;
+      }
+      return map;
+    }
+
+    function getSummaryText() {
+      if (!state.items.length) return "Aucune dépense ajoutée.";
+      const lines = state.items.map((item) => `- ${item.name} (${item.category}) : ${formatMoney(item.price)}`);
+      return `${lines.join("\n")}\n\nTotal estimé : ${formatMoney(getBudgetTotal())}`;
+    }
+
+    function getChangeDue() {
+      const total = Number(els.totalToPay.value);
+      const given = Number(els.amountGiven.value);
+      if (Number.isNaN(total) || Number.isNaN(given)) return 0;
+      return Math.max(0, given - total);
+    }
+
+    function renderCategories() {
+      els.categorySelect.innerHTML = defaultCategories
+        .map((cat) => `<option value="${cat}">${cat}</option>`)
+        .join("");
+    }
+
+    function renderBudget() {
+      els.budgetTotal.textContent = formatMoney(getBudgetTotal());
+
+      const categoryTotals = getCategoryTotals();
+      const entries = Object.entries(categoryTotals);
+
+      if (!entries.length) {
+        els.categoryTotals.innerHTML = `<p class="muted">Aucune catégorie pour l’instant.</p>`;
+      } else {
+        els.categoryTotals.innerHTML = entries.map(([cat, value]) => `
+          <div class="summary-item">
+            <span>${cat}</span>
+            <span class="amount">${formatMoney(value)}</span>
+          </div>
+        `).join("");
+      }
+
+      if (!state.items.length) {
+        els.itemsList.innerHTML = `<p class="muted">Aucune dépense ajoutée.</p>`;
+      } else {
+        els.itemsList.innerHTML = state.items.map((item) => `
+          <div class="expense-item">
+            <div>
+              <div>${item.name}</div>
+              <div class="expense-meta">${item.category}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="amount">${formatMoney(item.price)}</div>
+              <button class="delete-btn" data-id="${item.id}">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        els.itemsList.querySelectorAll(".delete-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.getAttribute("data-id"));
+            state.items = state.items.filter((item) => item.id !== id);
+            renderBudget();
+          });
+        });
+      }
+    }
+
+    function renderStockInputs() {
+      els.stockGrid.innerHTML = denominations.map((denom) => `
+        <div class="stock-item">
+          <label for="stock-${String(denom).replace('.', '-')}">${getLabel(denom)}</label>
+          <input id="stock-${String(denom).replace('.', '-')}" type="number" min="0" value="${state.stock[String(denom)] ?? 0}" data-denom="${denom}" />
+        </div>
+      `).join("");
+
+      els.stockGrid.querySelectorAll("input[data-denom]").forEach((input) => {
+        input.addEventListener("input", () => {
+          const denom = input.getAttribute("data-denom");
+          state.stock[denom] = Math.max(0, Number(input.value) || 0);
+          renderCash();
+        });
+      });
+    }
+
+    function renderCash() {
+      const due = getChangeDue();
+      const plan = computeChange(due, state.stock);
+      els.changeDue.textContent = formatMoney(due);
+
+      if (!plan.breakdown.length) {
+        els.changeList.innerHTML = `<p class="muted">Entre un paiement pour voir le rendu proposé.</p>`;
+      } else {
+        els.changeList.innerHTML = plan.breakdown.map((line) => `
+          <div class="change-item">
+            <span>${getLabel(line.value)}</span>
+            <span class="amount">× ${line.count}</span>
+          </div>
+        `).join("");
+      }
+
+      if (plan.exact) {
+        els.changeNote.innerHTML = `Rendu exact possible avec ton stock actuel.`;
+      } else {
+        els.changeNote.innerHTML = `Rendu exact impossible avec ton stock actuel. Il manque encore <strong>${formatMoney(plan.remaining)}</strong>.`;
+      }
+    }
+
+    function setupTabs() {
+      els.tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          els.tabButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const tab = btn.getAttribute("data-tab");
+          els.budgetTab.classList.toggle("hidden", tab !== "budget");
+          els.cashTab.classList.toggle("hidden", tab !== "cash");
+        });
+      });
+    }
+
+    els.addItem.addEventListener("click", () => {
+      const name = els.itemName.value.trim();
+      const category = els.categorySelect.value;
+      const price = Number(els.itemPrice.value);
+
+      if (!name || Number.isNaN(price) || price < 0) return;
+
+      state.items.push({
+        id: Date.now(),
+        name,
+        category,
+        price,
+      });
+
+      els.itemName.value = "";
+      els.itemPrice.value = "";
+      renderBudget();
+    });
+
+    els.itemPrice.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        els.addItem.click();
+      }
+    });
+
+    els.copySummary.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(getSummaryText());
+        els.copySummary.textContent = "Copié";
+        setTimeout(() => {
+          els.copySummary.textContent = "Copier le résumé";
+        }, 1200);
+      } catch {
+        els.copySummary.textContent = "Impossible de copier";
+        setTimeout(() => {
+          els.copySummary.textContent = "Copier le résumé";
+        }, 1200);
+      }
+    });
+
+    els.totalToPay.addEventListener("input", renderCash);
+    els.amountGiven.addEventListener("input", renderCash);
+
+    renderCategories();
+    renderBudget();
+    renderStockInputs();
+    renderCash();
+    setupTabs();
+  </script>
+</body>
+</html>
