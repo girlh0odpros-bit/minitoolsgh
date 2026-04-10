@@ -27,7 +27,7 @@
 
     .page {
       min-height: 100vh;
-      padding: 16px;
+      padding: 16px;x
     }
 
     .wrap {
@@ -131,7 +131,7 @@
       color: var(--accent);
     }
 
-    .row3,
+    .row2,
     .stock-grid,
     .list,
     .summary-list,
@@ -140,8 +140,8 @@
       gap: 14px;
     }
 
-    .row3 {
-      grid-template-columns: 1.1fr 0.9fr 0.8fr;
+    .row2 {
+      grid-template-columns: 1fr 1fr;
       margin-bottom: 16px;
     }
 
@@ -231,16 +231,36 @@
 
     .expense-item {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
       padding: 16px;
     }
 
-    .expense-meta {
-      color: var(--soft);
+    .expense-main {
+      display: grid;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .expense-line {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .expense-link {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
       font-size: 14px;
-      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .category-inline {
+      min-width: 170px;
+      max-width: 220px;
     }
 
     .amount {
@@ -286,7 +306,7 @@
     @media (max-width: 900px) {
       .grid.two,
       .grid.cash,
-      .row3,
+      .row2,
       .stock-grid {
         grid-template-columns: 1fr;
       }
@@ -294,6 +314,11 @@
       .expense-item {
         flex-direction: column;
         align-items: flex-start;
+      }
+
+      .category-inline {
+        min-width: 100%;
+        max-width: 100%;
       }
     }
   </style>
@@ -316,7 +341,7 @@
         <div class="grid two">
           <article class="card">
             <h2>Ajouter une dépense</h2>
-            <div class="row3">
+            <div class="row2">
               <div>
                 <label for="item-name">Nom</label>
                 <input id="item-name" placeholder="Ex. fauteuil, lampe, peinture" />
@@ -328,6 +353,10 @@
               <div>
                 <label for="item-price">Prix</label>
                 <input id="item-price" type="number" step="0.01" placeholder="0.00" />
+              </div>
+              <div>
+                <label for="item-link">Lien</label>
+                <input id="item-link" placeholder="https://..." />
               </div>
             </div>
             <button id="add-item" class="btn">Ajouter</button>
@@ -391,8 +420,8 @@
 
     const state = {
       items: [
-        { id: 1, name: "Lumières", category: "Déco", price: 500 },
-        { id: 2, name: "Peinture", category: "Travaux", price: 20 },
+        { id: 1, name: "Lumières", category: "Déco", price: 500, link: "" },
+        { id: 2, name: "Peinture", category: "Travaux", price: 20, link: "" },
       ],
       stock: {
         "100": 0,
@@ -412,6 +441,7 @@
       categorySelect: document.getElementById("item-category"),
       itemName: document.getElementById("item-name"),
       itemPrice: document.getElementById("item-price"),
+      itemLink: document.getElementById("item-link"),
       addItem: document.getElementById("add-item"),
       budgetTotal: document.getElementById("budget-total"),
       categoryTotals: document.getElementById("category-totals"),
@@ -488,7 +518,7 @@
 
     function getSummaryText() {
       if (!state.items.length) return "Aucune dépense ajoutée.";
-      const lines = state.items.map((item) => `- ${item.name} (${item.category}) : ${formatMoney(item.price)}`);
+      const lines = state.items.map((item) => `- ${item.name} (${item.category}) : ${formatMoney(item.price)}${item.link ? ` · ${item.link}` : ""}`);
       return `${lines.join("\n")}\n\nTotal estimé : ${formatMoney(getBudgetTotal())}`;
     }
 
@@ -503,6 +533,11 @@
       els.categorySelect.innerHTML = defaultCategories
         .map((cat) => `<option value="${cat}">${cat}</option>`)
         .join("");
+    }
+
+    function updateItemCategory(id, nextCategory) {
+      state.items = state.items.map((item) => item.id === id ? { ...item, category: nextCategory } : item);
+      renderBudget();
     }
 
     function renderBudget() {
@@ -527,9 +562,14 @@
       } else {
         els.itemsList.innerHTML = state.items.map((item) => `
           <div class="expense-item">
-            <div>
+            <div class="expense-main">
               <div>${item.name}</div>
-              <div class="expense-meta">${item.category}</div>
+              <div class="expense-line">
+                <select class="category-inline" data-category-id="${item.id}">
+                  ${defaultCategories.map((cat) => `<option value="${cat}" ${cat === item.category ? "selected" : ""}>${cat}</option>`).join("")}
+                </select>
+                ${item.link ? `<a class="expense-link" href="${item.link}" target="_blank" rel="noreferrer">Voir le lien</a>` : `<span class="muted">Aucun lien</span>`}
+              </div>
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
               <div class="amount">${formatMoney(item.price)}</div>
@@ -543,6 +583,13 @@
             const id = Number(btn.getAttribute("data-id"));
             state.items = state.items.filter((item) => item.id !== id);
             renderBudget();
+          });
+        });
+
+        els.itemsList.querySelectorAll("select[data-category-id]").forEach((select) => {
+          select.addEventListener("change", () => {
+            const id = Number(select.getAttribute("data-category-id"));
+            updateItemCategory(id, select.value);
           });
         });
       }
@@ -604,6 +651,7 @@
       const name = els.itemName.value.trim();
       const category = els.categorySelect.value;
       const price = Number(els.itemPrice.value);
+      const link = els.itemLink.value.trim();
 
       if (!name || Number.isNaN(price) || price < 0) return;
 
@@ -612,10 +660,12 @@
         name,
         category,
         price,
+        link,
       });
 
       els.itemName.value = "";
       els.itemPrice.value = "";
+      els.itemLink.value = "";
       renderBudget();
     });
 
